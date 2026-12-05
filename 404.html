@@ -316,7 +316,7 @@ if (typeof module !== "undefined") module.exports = MP;
   function submit(f, b, pass) {
     var err = f.querySelector(".mp-err"), btn = f.querySelector("button[type=submit]");
     var get = function (n) { var i = f.querySelector('[name="' + n + '"]'); return i ? i.value.trim() : ""; };
-    var data = { p: slug, name: get("name"), email: get("email"), phone: get("phone"), params: pass, ref: document.referrer };
+    var data = { p: slug, f: f.getAttribute("data-mp-form") || "", name: get("name"), email: get("email"), phone: get("phone"), params: pass, ref: document.referrer };
     var fail = function (m) { err.textContent = m; err.style.display = "block"; btn.disabled = false; btn.textContent = b.button || "Send it to me"; };
     err.style.display = "none";
     if (f.querySelector('[name="name"]') && !data.name) return fail("Please enter your first name.");
