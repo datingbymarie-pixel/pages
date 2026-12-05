@@ -66,20 +66,20 @@ body{-webkit-font-smoothing:antialiased}
 .mp-icon .mp-ic{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 10px 30px rgba(17,17,17,.08);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px}
 .mp-label .mp-label.plain{font-size:14px;font-weight:800;letter-spacing:0;text-transform:none;margin-bottom:0}
 .mp-t.w-medium{font-weight:500}
-.mp-form.pill .mp-card{max-width:420px;border-radius:24px;padding:24px;box-shadow:0 16px 50px rgba(17,17,17,.10);border:1px solid rgba(17,17,17,.05);text-align:center}
-.mp-form.pill form{display:grid;gap:12px}
-.mp-form.pill input,.mp-form.pill select{width:100%;margin:0;font:inherit;font-size:16px;font-weight:600;color:#252b35;background:#fff;border:1px solid rgba(17,17,17,.12);border-radius:999px;padding:16px 20px;text-align:center;outline:none;-webkit-appearance:none;appearance:none}
-.mp-form.pill input::placeholder{color:#8a8f98;font-weight:500}
-.mp-form.pill input:focus,.mp-form.pill select:focus{border-color:#111;background:#fff}
-.mp-form .mp-ph{display:grid;grid-template-columns:118px 1fr;gap:8px}
+.mp-form.mp-pill .mp-card{max-width:420px;border-radius:24px;padding:24px;box-shadow:0 16px 50px rgba(17,17,17,.10);border:1px solid rgba(17,17,17,.05);text-align:center}
+.mp-form.mp-pill form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%}
+.mp-form.mp-pill input,.mp-form.mp-pill select{width:100%;margin:0;font:inherit;font-size:16px;font-weight:600;color:#252b35;background:#fff;border:1px solid rgba(17,17,17,.12);border-radius:999px;padding:16px 20px;text-align:center;outline:none;-webkit-appearance:none;appearance:none}
+.mp-form.mp-pill input::placeholder{color:#8a8f98;font-weight:500}
+.mp-form.mp-pill input:focus,.mp-form.mp-pill select:focus{border-color:#111;background:#fff}
+.mp-form .mp-ph{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;min-width:0}
 .mp-form .mp-ph input{text-align:left;margin:0}
 .mp-form .mp-ph select{width:100%;font:inherit;font-size:16px;font-weight:600;border:1.5px solid #e3dfdf;border-radius:999px;padding:16px 10px 16px 14px;text-align:left;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23252b35' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;-webkit-appearance:none;appearance:none;color:#252b35;outline:none}
-.mp-form:not(.pill) .mp-ph{margin-bottom:12px}
-.mp-form.pill .mp-btn{font-size:18px;font-weight:800;padding:20px;border:0;box-shadow:0 16px 38px rgba(0,0,0,.16)}
-.mp-form.pill .mp-consent{font-size:14px;line-height:1.6;opacity:1;color:#5d6470;margin:4px 0 0}
-.mp-form.pill .mp-err{margin:0}
+.mp-form:not(.mp-pill) .mp-ph{margin-bottom:12px}
+.mp-form.mp-pill .mp-btn{font-size:18px;font-weight:800;padding:20px;border:0;box-shadow:0 16px 38px rgba(0,0,0,.16)}
+.mp-form.mp-pill .mp-consent{white-space:normal;font-size:14px;line-height:1.6;opacity:1;color:#5d6470;margin:4px 0 0}
+.mp-form.mp-pill .mp-err{margin:0}
 .mp-wrap.glow .mp-foot{max-width:1120px;margin:0 auto;border-top:1px solid #e8e8e8;padding:22px 0 30px;font-size:13px;opacity:.7}
-@container (max-width:600px){.mp-icon .mp-ic{width:56px;height:56px}.mp-form.pill .mp-card{padding:18px;border-radius:20px}.mp-form .mp-ph{grid-template-columns:104px 1fr}}
+@container (max-width:600px){.mp-icon .mp-ic{width:56px;height:56px}.mp-form.mp-pill .mp-card{padding:18px;border-radius:20px}.mp-form .mp-ph{grid-template-columns:104px minmax(0,1fr)}}
 @container (max-width:600px){.mp-page{padding:44px 20px 56px}.mp-h.s-xl{font-size:38px}.mp-h.s-l{font-size:32px}.mp-h.s-m{font-size:26px}.mp-t{font-size:17px}.mp-t.s-l{font-size:19px}.mp-form .mp-card{padding:20px}}
 </style>
 </head>
@@ -212,20 +212,20 @@ var MP = (function () {
     ".mp-icon .mp-ic{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 10px 30px rgba(17,17,17,.08);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px}",
     ".mp-label .mp-label.plain{font-size:14px;font-weight:800;letter-spacing:0;text-transform:none;margin-bottom:0}",
     ".mp-t.w-medium{font-weight:500}",
-    ".mp-form.pill .mp-card{max-width:420px;border-radius:24px;padding:24px;box-shadow:0 16px 50px rgba(17,17,17,.10);border:1px solid rgba(17,17,17,.05);text-align:center}",
-    ".mp-form.pill form{display:grid;gap:12px}",
-    ".mp-form.pill input,.mp-form.pill select{width:100%;margin:0;font:inherit;font-size:16px;font-weight:600;color:#252b35;background:#fff;border:1px solid rgba(17,17,17,.12);border-radius:999px;padding:16px 20px;text-align:center;outline:none;-webkit-appearance:none;appearance:none}",
-    ".mp-form.pill input::placeholder{color:#8a8f98;font-weight:500}",
-    ".mp-form.pill input:focus,.mp-form.pill select:focus{border-color:#111;background:#fff}",
-    ".mp-form .mp-ph{display:grid;grid-template-columns:118px 1fr;gap:8px}",
+    ".mp-form.mp-pill .mp-card{max-width:420px;border-radius:24px;padding:24px;box-shadow:0 16px 50px rgba(17,17,17,.10);border:1px solid rgba(17,17,17,.05);text-align:center}",
+    ".mp-form.mp-pill form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%}",
+    ".mp-form.mp-pill input,.mp-form.mp-pill select{width:100%;margin:0;font:inherit;font-size:16px;font-weight:600;color:#252b35;background:#fff;border:1px solid rgba(17,17,17,.12);border-radius:999px;padding:16px 20px;text-align:center;outline:none;-webkit-appearance:none;appearance:none}",
+    ".mp-form.mp-pill input::placeholder{color:#8a8f98;font-weight:500}",
+    ".mp-form.mp-pill input:focus,.mp-form.mp-pill select:focus{border-color:#111;background:#fff}",
+    ".mp-form .mp-ph{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;min-width:0}",
     ".mp-form .mp-ph input{text-align:left;margin:0}",
     ".mp-form .mp-ph select{width:100%;font:inherit;font-size:16px;font-weight:600;border:1.5px solid #e3dfdf;border-radius:999px;padding:16px 10px 16px 14px;text-align:left;background:#fff url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23252b35' fill='none' stroke-width='1.5'/%3E%3C/svg%3E\") no-repeat right 12px center;-webkit-appearance:none;appearance:none;color:#252b35;outline:none}",
-    ".mp-form:not(.pill) .mp-ph{margin-bottom:12px}",
-    ".mp-form.pill .mp-btn{font-size:18px;font-weight:800;padding:20px;border:0;box-shadow:0 16px 38px rgba(0,0,0,.16)}",
-    ".mp-form.pill .mp-consent{font-size:14px;line-height:1.6;opacity:1;color:#5d6470;margin:4px 0 0}",
-    ".mp-form.pill .mp-err{margin:0}",
+    ".mp-form:not(.mp-pill) .mp-ph{margin-bottom:12px}",
+    ".mp-form.mp-pill .mp-btn{font-size:18px;font-weight:800;padding:20px;border:0;box-shadow:0 16px 38px rgba(0,0,0,.16)}",
+    ".mp-form.mp-pill .mp-consent{white-space:normal;font-size:14px;line-height:1.6;opacity:1;color:#5d6470;margin:4px 0 0}",
+    ".mp-form.mp-pill .mp-err{margin:0}",
     ".mp-wrap.glow .mp-foot{max-width:1120px;margin:0 auto;border-top:1px solid #e8e8e8;padding:22px 0 30px;font-size:13px;opacity:.7}",
-    "@container (max-width:600px){.mp-icon .mp-ic{width:56px;height:56px}.mp-form.pill .mp-card{padding:18px;border-radius:20px}.mp-form .mp-ph{grid-template-columns:104px 1fr}}",
+    "@container (max-width:600px){.mp-icon .mp-ic{width:56px;height:56px}.mp-form.mp-pill .mp-card{padding:18px;border-radius:20px}.mp-form .mp-ph{grid-template-columns:104px minmax(0,1fr)}}",
     "@container (max-width:600px){.mp-page{padding:44px 20px 56px}.mp-h.s-xl{font-size:38px}.mp-h.s-l{font-size:32px}.mp-h.s-m{font-size:26px}.mp-t{font-size:17px}.mp-t.s-l{font-size:19px}.mp-form .mp-card{padding:20px}}"
   ].join("\n");
 
@@ -267,7 +267,7 @@ var MP = (function () {
         h += '<button type="submit" class="mp-btn full">' + esc(b.button || "Send it to me") + (b.look === "pill" ? ' <span aria-hidden="true">&rarr;</span>' : "") + "</button>";
         h += '<div class="mp-err"></div>';
         if (b.consent) h += '<p class="mp-consent">' + rich(b.consent) + "</p>";
-        if (b.look === "pill") open = open.replace('class="mp-b mp-form', 'class="mp-b mp-form pill');
+        if (b.look === "pill") open = open.replace('class="mp-b mp-form', 'class="mp-b mp-form mp-pill');
         return open + '<form class="mp-card" data-mp-form="' + esc(b.id) + '" novalidate>' + h + "</form></div>";
       case "pay":
         var ready = b.plink && b.plink.url && b.plink.hash === payHash(b);
