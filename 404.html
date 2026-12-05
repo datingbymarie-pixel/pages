@@ -233,6 +233,14 @@ if (typeof module !== "undefined") module.exports = MP;
   }
   slug = decodeURIComponent(slug || "").toLowerCase();
   var root = document.getElementById("root");
+  if (q.get("unsub")) {
+    document.title = "Unsubscribe";
+    fetch(API + "?unsub=" + encodeURIComponent(q.get("unsub"))).then(function (r) { return r.json(); }).then(function (d) {
+      root.innerHTML = '<div class="mp-missing"><h1>' + (d.ok ? "You are unsubscribed" : "Something went wrong") + '</h1><p>' +
+        (d.ok ? "You won't get these emails anymore." : "Please reply to one of the emails and ask to be removed.") + "</p></div>";
+    }).catch(function () { root.innerHTML = '<div class="mp-missing"><h1>Connection problem</h1><p>Please try the link again.</p></div>'; });
+    return;
+  }
   function missing() {
     document.title = "Page not found";
     root.innerHTML = '<div class="mp-missing"><h1>This page is not available</h1><p>Check the link, or come back a bit later.</p></div>';
