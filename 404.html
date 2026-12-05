@@ -532,6 +532,21 @@ if (typeof module !== "undefined") module.exports = MP;
     return o;
   }
   function show(page) {
+    // deadline: after it, send visitors to another page
+    var dl = page.deadline;
+    if (dl && dl.on && dl.at && dl.to && Date.now() > Date.parse(dl.at)) { location.replace(/^https?:\/\//.test(dl.to) ? dl.to : "/" + dl.to); return; }
+    // A/B test: some visitors go to version B (each visitor always sees the same version)
+    var ab = page.ab;
+    if (ab && ab.on && ab.b && !q.get("mpab")) {
+      var ak = "mp_ab_" + slug + "_" + ab.start, g = null;
+      try { g = localStorage.getItem(ak); } catch (e) {}
+      if (!g) { g = Math.random() * 100 < (Number(ab.split) || 50) ? "b" : "a"; try { localStorage.setItem(ak, g); } catch (e) {} }
+      if (g === "b") {
+        var u = new URL("/" + ab.b, location.href);
+        q.forEach(function (v, k) { if (k !== "p") u.searchParams.set(k, v); });
+        u.searchParams.set("mpab", "b"); location.replace(u.toString()); return;
+      }
+    }
     document.title = page.title || "Dating by Marie";
     if (page.description) document.querySelector('meta[name="description"]').setAttribute("content", page.description);
     var href = MP.fontsHref(page);
