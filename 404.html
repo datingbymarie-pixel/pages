@@ -236,7 +236,7 @@ if (typeof module !== "undefined") module.exports = MP;
   var root = document.getElementById("root");
   if (q.get("unsub")) {
     document.title = "Unsubscribe";
-    fetch(API + "?unsub=" + encodeURIComponent(q.get("unsub"))).then(function (r) { return r.json(); }).then(function (d) {
+    fetch(API + "?unsub=" + encodeURIComponent(q.get("unsub")) + (q.get("k") ? "&k=" + encodeURIComponent(q.get("k")) : "")).then(function (r) { return r.json(); }).then(function (d) {
       root.innerHTML = '<div class="mp-missing"><h1>' + (d.ok ? "You are unsubscribed" : "Something went wrong") + '</h1><p>' +
         (d.ok ? "You won't get these emails anymore." : "Please reply to one of the emails and ask to be removed.") + "</p></div>";
     }).catch(function () { root.innerHTML = '<div class="mp-missing"><h1>Connection problem</h1><p>Please try the link again.</p></div>'; });
@@ -244,6 +244,27 @@ if (typeof module !== "undefined") module.exports = MP;
   }
   // not one of these pages: send the visitor on to the main site (www), same address
   function toMain() { location.replace("https://www.datingbymarie.com" + location.pathname + location.search + location.hash); }
+  // a link clicked in an email: count it, then go where the link points
+  if (q.get("c") && q.get("u")) {
+    var dest = q.get("u"), c = { c: q.get("c"), u: dest, s: q.get("s") || "" };
+    document.title = "One second…";
+    var host = ""; try { host = new URL(dest).hostname.replace(/^www\./, ""); } catch (e) {}
+    if (!/^https?:\/\//i.test(dest) || !host) return toMain();
+    // her own sites and tools: go at once (the count is sent on the way)
+    if (/(^|\.)(datingbymarie\.com|youtube\.com|youtu\.be|calendly\.com|urlgeni\.us|wa\.me|whatsapp\.com|instagram\.com|systeme\.io|iclosed\.io|stripe\.com|netlify\.app)$/.test(host)) {
+      try { navigator.sendBeacon(API, JSON.stringify(c)); } catch (e) {}
+      location.replace(dest); return;
+    }
+    // any other site: check the link is really from one of her emails first
+    var shown = false, offer = function () {
+      if (shown) return; shown = true;
+      root.innerHTML = '<div class="mp-missing"><h1>Continue</h1><p><a href="' + dest.replace(/"/g, "%22") + '" rel="noopener">Go to ' + host.replace(/</g, "") + "</a></p></div>";
+    };
+    fetch(API + "?c=" + encodeURIComponent(c.c) + "&u=" + encodeURIComponent(dest) + "&s=" + encodeURIComponent(c.s))
+      .then(function (r) { return r.json(); }).then(function (d) { if (d.ok && !shown) { shown = true; location.replace(dest); } else offer(); }).catch(offer);
+    setTimeout(offer, 7000);
+    return;
+  }
   function missing() {
     document.title = "Page not found";
     root.innerHTML = '<div class="mp-missing"><h1>This page is not available</h1><p>Check the link, or come back a bit later.</p></div>';
