@@ -60,6 +60,26 @@ body{-webkit-font-smoothing:antialiased}
 .mp-form .mp-done .mp-tick{width:54px;height:54px;border-radius:50%;background:var(--mp-accent);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
 .mp-price{font-family:var(--mp-heading);font-size:40px;line-height:1.1;text-align:center;margin:4px 0 18px;color:var(--mp-text)}
 .mp-foot{text-align:center;font-size:12px;opacity:.5;padding:10px 24px 30px}
+.mp-wrap.glow{position:relative;overflow:hidden}
+.mp-wrap.glow:before{content:'';position:absolute;left:50%;top:-260px;width:1400px;height:520px;transform:translateX(-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--mp-accent) 16%,transparent),color-mix(in srgb,var(--mp-accent) 5%,transparent) 60%,transparent);pointer-events:none}
+.mp-wrap.glow .mp-page,.mp-wrap.glow .mp-foot{position:relative}
+.mp-icon .mp-ic{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 10px 30px rgba(17,17,17,.08);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px}
+.mp-label .mp-label.plain{font-size:14px;font-weight:800;letter-spacing:0;text-transform:none;margin-bottom:0}
+.mp-t.w-medium{font-weight:500}
+.mp-form.pill .mp-card{max-width:420px;border-radius:24px;padding:24px;box-shadow:0 16px 50px rgba(17,17,17,.10);border:1px solid rgba(17,17,17,.05);text-align:center}
+.mp-form.pill form{display:grid;gap:12px}
+.mp-form.pill input,.mp-form.pill select{width:100%;margin:0;font:inherit;font-size:16px;font-weight:600;color:#252b35;background:#fff;border:1px solid rgba(17,17,17,.12);border-radius:999px;padding:16px 20px;text-align:center;outline:none;-webkit-appearance:none;appearance:none}
+.mp-form.pill input::placeholder{color:#8a8f98;font-weight:500}
+.mp-form.pill input:focus,.mp-form.pill select:focus{border-color:#111;background:#fff}
+.mp-form .mp-ph{display:grid;grid-template-columns:118px 1fr;gap:8px}
+.mp-form .mp-ph input{text-align:left;margin:0}
+.mp-form .mp-ph select{width:100%;font:inherit;font-size:16px;font-weight:600;border:1.5px solid #e3dfdf;border-radius:999px;padding:16px 10px 16px 14px;text-align:left;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23252b35' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;-webkit-appearance:none;appearance:none;color:#252b35;outline:none}
+.mp-form:not(.pill) .mp-ph{margin-bottom:12px}
+.mp-form.pill .mp-btn{font-size:18px;font-weight:800;padding:20px;border:0;box-shadow:0 16px 38px rgba(0,0,0,.16)}
+.mp-form.pill .mp-consent{font-size:14px;line-height:1.6;opacity:1;color:#5d6470;margin:4px 0 0}
+.mp-form.pill .mp-err{margin:0}
+.mp-wrap.glow .mp-foot{max-width:1120px;margin:0 auto;border-top:1px solid #e8e8e8;padding:22px 0 30px;font-size:13px;opacity:.7}
+@container (max-width:600px){.mp-icon .mp-ic{width:56px;height:56px}.mp-form.pill .mp-card{padding:18px;border-radius:20px}.mp-form .mp-ph{grid-template-columns:104px 1fr}}
 @container (max-width:600px){.mp-page{padding:44px 20px 56px}.mp-h.s-xl{font-size:38px}.mp-h.s-l{font-size:32px}.mp-h.s-m{font-size:26px}.mp-t{font-size:17px}.mp-t.s-l{font-size:19px}.mp-form .mp-card{padding:20px}}
 </style>
 </head>
@@ -81,7 +101,28 @@ var MP = (function () {
   };
   var SERIF = { "Libre Baskerville": 1, "Instrument Serif": 1, "Playfair Display": 1, "Cormorant Garamond": 1 };
   var DEFAULT_THEME = { bg: "#F4F2F2", text: "#111111", accent: "#62080E", button: "#000000", buttonText: "#FFFFFF",
-    headingFont: "Libre Baskerville", bodyFont: "Inter", width: 720 };
+    headingFont: "Libre Baskerville", bodyFont: "Inter", width: 720, glow: false };
+  var ICONS = {
+    gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+    check: '<path d="M20 6L9 17l-5-5"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+    map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
+    heart: '<path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.4 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.6 0 5.8 3.6 4.5 6.8C19.5 16.4 12 21 12 21z"/>',
+    file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'
+  };
+  // phone country codes (flag + prefix); the visitor's country is guessed from their time zone
+  var CC = [["US","+1"],["GB","+44"],["CA","+1"],["AU","+61"],["AE","+971"],["ZA","+27"],["BE","+32"],["NL","+31"],["FR","+33"],["DE","+49"],["CH","+41"],["IE","+353"],["NZ","+64"],["SG","+65"],["SA","+966"],["QA","+974"],["KW","+965"],["BH","+973"],["OM","+968"],["IN","+91"],["ES","+34"],["IT","+39"],["PT","+351"],["SE","+46"],["NO","+47"],["DK","+45"],["FI","+358"],["AT","+43"],["PL","+48"],["LU","+352"],["MC","+377"],["IL","+972"],["HK","+852"],["JP","+81"],["KR","+82"],["CN","+86"],["MY","+60"],["TH","+66"],["PH","+63"],["ID","+62"],["BR","+55"],["MX","+52"],["AR","+54"],["CO","+57"],["CL","+56"],["NG","+234"],["KE","+254"],["EG","+20"],["MA","+212"],["TR","+90"],["GR","+30"],["CY","+357"],["MT","+356"],["RO","+40"],["CZ","+420"],["HU","+36"],["RU","+7"],["UA","+380"],["PK","+92"],["LB","+961"],["JO","+962"]];
+  function guessCountry() {
+    var g = "US";
+    try {
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "", loc = (navigator.language || "").split("-")[1];
+      var m = { "Europe/London": "GB", "Asia/Dubai": "AE", "Africa/Johannesburg": "ZA", "Europe/Brussels": "BE", "Europe/Amsterdam": "NL", "Europe/Paris": "FR", "Europe/Berlin": "DE", "Australia": "AU", "Europe/Dublin": "IE", "Asia/Singapore": "SG", "Pacific/Auckland": "NZ", "Europe/Zurich": "CH", "Asia/Riyadh": "SA", "Asia/Qatar": "QA", "Asia/Kolkata": "IN", "America/Toronto": "CA", "America/Vancouver": "CA", "Europe/Madrid": "ES", "Europe/Rome": "IT", "Europe/Lisbon": "PT" };
+      for (var k in m) if (tz.indexOf(k) === 0) { g = m[k]; break; }
+      if (g === "US" && loc && CC.some(function (x) { return x[0] === loc; })) g = loc;
+    } catch (e) {}
+    return g;
+  }
+  function flag(c) { try { return c.replace(/./g, function (ch) { return String.fromCodePoint(127397 + ch.charCodeAt(0)); }); } catch (e) { return c; } }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -112,6 +153,7 @@ var MP = (function () {
   function theme(page) {
     var t = {}, k, src = (page && page.theme) || {};
     for (k in DEFAULT_THEME) t[k] = src[k] != null && src[k] !== "" ? src[k] : DEFAULT_THEME[k];
+    t.glow = t.glow === true || t.glow === "true";
     return t;
   }
   function fontsHref(page) {
@@ -163,6 +205,27 @@ var MP = (function () {
     ".mp-form .mp-done .mp-tick{width:54px;height:54px;border-radius:50%;background:var(--mp-accent);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}",
     ".mp-price{font-family:var(--mp-heading);font-size:40px;line-height:1.1;text-align:center;margin:4px 0 18px;color:var(--mp-text)}",
     ".mp-foot{text-align:center;font-size:12px;opacity:.5;padding:10px 24px 30px}",
+    // lead magnet look (Antoine BM style): soft glow, icon circle, plain kicker, centered pill form
+    ".mp-wrap.glow{position:relative;overflow:hidden}",
+    ".mp-wrap.glow:before{content:'';position:absolute;left:50%;top:-260px;width:1400px;height:520px;transform:translateX(-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--mp-accent) 16%,transparent),color-mix(in srgb,var(--mp-accent) 5%,transparent) 60%,transparent);pointer-events:none}",
+    ".mp-wrap.glow .mp-page,.mp-wrap.glow .mp-foot{position:relative}",
+    ".mp-icon .mp-ic{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 10px 30px rgba(17,17,17,.08);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px}",
+    ".mp-label .mp-label.plain{font-size:14px;font-weight:800;letter-spacing:0;text-transform:none;margin-bottom:0}",
+    ".mp-t.w-medium{font-weight:500}",
+    ".mp-form.pill .mp-card{max-width:420px;border-radius:24px;padding:24px;box-shadow:0 16px 50px rgba(17,17,17,.10);border:1px solid rgba(17,17,17,.05);text-align:center}",
+    ".mp-form.pill form{display:grid;gap:12px}",
+    ".mp-form.pill input,.mp-form.pill select{width:100%;margin:0;font:inherit;font-size:16px;font-weight:600;color:#252b35;background:#fff;border:1px solid rgba(17,17,17,.12);border-radius:999px;padding:16px 20px;text-align:center;outline:none;-webkit-appearance:none;appearance:none}",
+    ".mp-form.pill input::placeholder{color:#8a8f98;font-weight:500}",
+    ".mp-form.pill input:focus,.mp-form.pill select:focus{border-color:#111;background:#fff}",
+    ".mp-form .mp-ph{display:grid;grid-template-columns:118px 1fr;gap:8px}",
+    ".mp-form .mp-ph input{text-align:left;margin:0}",
+    ".mp-form .mp-ph select{width:100%;font:inherit;font-size:16px;font-weight:600;border:1.5px solid #e3dfdf;border-radius:999px;padding:16px 10px 16px 14px;text-align:left;background:#fff url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23252b35' fill='none' stroke-width='1.5'/%3E%3C/svg%3E\") no-repeat right 12px center;-webkit-appearance:none;appearance:none;color:#252b35;outline:none}",
+    ".mp-form:not(.pill) .mp-ph{margin-bottom:12px}",
+    ".mp-form.pill .mp-btn{font-size:18px;font-weight:800;padding:20px;border:0;box-shadow:0 16px 38px rgba(0,0,0,.16)}",
+    ".mp-form.pill .mp-consent{font-size:14px;line-height:1.6;opacity:1;color:#5d6470;margin:4px 0 0}",
+    ".mp-form.pill .mp-err{margin:0}",
+    ".mp-wrap.glow .mp-foot{max-width:1120px;margin:0 auto;border-top:1px solid #e8e8e8;padding:22px 0 30px;font-size:13px;opacity:.7}",
+    "@container (max-width:600px){.mp-icon .mp-ic{width:56px;height:56px}.mp-form.pill .mp-card{padding:18px;border-radius:20px}.mp-form .mp-ph{grid-template-columns:104px 1fr}}",
     "@container (max-width:600px){.mp-page{padding:44px 20px 56px}.mp-h.s-xl{font-size:38px}.mp-h.s-l{font-size:32px}.mp-h.s-m{font-size:26px}.mp-t{font-size:17px}.mp-t.s-l{font-size:19px}.mp-form .mp-card{padding:20px}}"
   ].join("\n");
 
@@ -171,9 +234,10 @@ var MP = (function () {
     var bid = ctx.editor ? ' data-bid="' + esc(b.id) + '"' : "";
     var open = '<div class="mp-b mp-' + b.type + a + (b.style ? " " + esc(b.style) : "") + '"' + bid + ">";
     switch (b.type) {
-      case "label": return open + '<div class="mp-label">' + rich(b.text) + "</div></div>";
+      case "label": return open + '<div class="mp-label' + (b.look === "plain" ? " plain" : "") + '">' + rich(b.text) + "</div></div>";
+      case "icon": return open + '<span class="mp-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[b.icon] || ICONS.gift) + "</svg></span></div>";
       case "heading": return open + '<h' + (b.size === "xl" || b.size === "l" ? 1 : 2) + ' class="mp-h s-' + esc(b.size || "l") + '">' + rich(b.text) + "</h" + (b.size === "xl" || b.size === "l" ? 1 : 2) + "></div>";
-      case "text": return open + '<p class="mp-t s-' + esc(b.size || "m") + '">' + rich(b.text) + "</p></div>";
+      case "text": return open + '<p class="mp-t s-' + esc(b.size || "m") + (b.weight === "medium" ? " w-medium" : "") + '">' + rich(b.text) + "</p></div>";
       case "image":
         if (!b.src) return open + (ctx.editor ? '<div class="mp-empty">Image: add a picture on the right</div>' : "") + "</div>";
         return open + '<img src="' + esc(b.src) + '" alt="' + esc(b.alt || "") + '" style="width:' + (parseInt(b.width, 10) || 100) + "%;border-radius:" + (parseInt(b.radius, 10) || 0) + 'px" loading="lazy"></div>';
@@ -195,10 +259,15 @@ var MP = (function () {
         if (b.title) h += '<div class="mp-ft">' + rich(b.title) + "</div>";
         if (f.name) h += '<input name="name" type="text" autocomplete="given-name" placeholder="' + esc(b.namePh || "First name") + '" required>';
         h += '<input name="email" type="email" autocomplete="email" inputmode="email" placeholder="' + esc(b.emailPh || "Your best email") + '" required>';
-        if (f.phone) h += '<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="' + esc(b.phonePh || "WhatsApp number") + '"' + (f.phoneRequired ? " required" : "") + '><div class="mp-hint">With country code, for example +971 50 123 4567</div>';
-        h += '<button type="submit" class="mp-btn full">' + esc(b.button || "Send it to me") + "</button>";
+        if (f.phone && b.look === "pill") {
+          var g = guessCountry();
+          h += '<div class="mp-ph"><select name="cc" aria-label="Country code">' + CC.map(function (x) { return '<option value="' + x[1] + '"' + (x[0] === g ? " selected" : "") + ">" + flag(x[0]) + " " + x[1] + "</option>"; }).join("") + "</select>" +
+            '<input name="phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="' + esc(b.phonePh || "Phone number") + '"' + (f.phoneRequired ? " required" : "") + "></div>";
+        } else if (f.phone) h += '<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="' + esc(b.phonePh || "WhatsApp number") + '"' + (f.phoneRequired ? " required" : "") + '><div class="mp-hint">With country code, for example +971 50 123 4567</div>';
+        h += '<button type="submit" class="mp-btn full">' + esc(b.button || "Send it to me") + (b.look === "pill" ? ' <span aria-hidden="true">&rarr;</span>' : "") + "</button>";
         h += '<div class="mp-err"></div>';
         if (b.consent) h += '<p class="mp-consent">' + rich(b.consent) + "</p>";
+        if (b.look === "pill") open = open.replace('class="mp-b mp-form', 'class="mp-b mp-form pill');
         return open + '<form class="mp-card" data-mp-form="' + esc(b.id) + '" novalidate>' + h + "</form></div>";
       case "pay":
         var ready = b.plink && b.plink.url && b.plink.hash === payHash(b);
@@ -235,7 +304,7 @@ var MP = (function () {
     var body = (page.blocks || []).map(function (b) { return block(b, ctx); }).join("");
     if (ctx.editor && !(page.blocks || []).length) body = '<div class="mp-empty">This page is empty. Add a block from the left.</div>';
     var foot = page.footer ? '<div class="mp-foot">' + rich(page.footer) + "</div>" : "";
-    return '<div class="mp-wrap" style="' + esc(vars) + '"><div class="mp-page">' + body + "</div>" + foot + "</div>";
+    return '<div class="mp-wrap' + (t.glow ? " glow" : "") + '" style="' + esc(vars) + '"><div class="mp-page">' + body + "</div>" + foot + "</div>";
   }
 
   function doneHtml(b) {
@@ -490,12 +559,13 @@ if (typeof module !== "undefined") module.exports = MP;
     var err = f.querySelector(".mp-err"), btn = f.querySelector("button[type=submit]");
     var get = function (n) { var i = f.querySelector('[name="' + n + '"]'); return i ? i.value.trim() : ""; };
     var data = { p: slug, f: f.getAttribute("data-mp-form") || "", name: get("name"), email: get("email"), phone: get("phone"), params: pass, ref: document.referrer };
-    var fail = function (m) { err.textContent = m; err.style.display = "block"; btn.disabled = false; btn.textContent = b.button || "Send it to me"; };
+    if (f.querySelector('[name="cc"]') && data.phone) data.phone = get("cc") + data.phone.replace(/\D/g, "").replace(/^0+/, "");
+    var fail = function (m) { err.textContent = m; err.style.display = "block"; btn.disabled = false; btn.innerHTML = MP.esc(b.button || "Send it to me") + (b.look === "pill" ? ' <span aria-hidden="true">&rarr;</span>' : ""); };
     err.style.display = "none";
     if (f.querySelector('[name="name"]') && !data.name) return fail("Please enter your first name.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) return fail("Please enter a valid email.");
     var ph = f.querySelector('[name="phone"]');
-    if (ph && ph.required && data.phone.replace(/\D/g, "").length < 7) return fail("Please enter your phone number with the country code.");
+    if (ph && ph.required && data.phone.replace(/\D/g, "").length < 7) return fail(f.querySelector('[name="cc"]') ? "Please enter your phone number." : "Please enter your phone number with the country code.");
     if (data.phone && !/^\+/.test(data.phone) && data.phone.replace(/\D/g, "").length >= 7 && !/^00/.test(data.phone)) data.phone = "+" + data.phone.replace(/^\s+/, "");
     try { localStorage.setItem("mp_email", data.email); } catch (e) {}
     btn.disabled = true; btn.textContent = "One second…";
