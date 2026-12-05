@@ -1,7 +1,43 @@
 {
  "checked": "2026-12",
  "pages": {
+  "bonus": {
+   "img": "",
+   "imgv": ""
+  },
+  "call-confirmed": {
+   "img": "",
+   "imgv": ""
+  },
   "first-date-to-engaged": {
+   "img": "",
+   "imgv": ""
+  },
+  "my-roadmap": {
+   "img": "",
+   "imgv": ""
+  },
+  "newsletter": {
+   "img": "",
+   "imgv": ""
+  },
+  "newsletter-thanks": {
+   "img": "",
+   "imgv": ""
+  },
+  "private-session": {
+   "img": "",
+   "imgv": ""
+  },
+  "quiz": {
+   "img": "",
+   "imgv": ""
+  },
+  "roadmap": {
+   "img": "",
+   "imgv": ""
+  },
+  "the-selection-method": {
    "img": "",
    "imgv": ""
   },
