@@ -22,6 +22,8 @@ var Q=[
  {k:"income",t:"What is your current professional situation?",type:"choice",opts:INCOME}
 ];
 var CONTACT_AFTER=3;
+var LEADS="https://script.google.com/macros/s/AKfycbya0Snk5fbYX-Z6D5nd4txCw4SEQtWQPnTnqLxGB3AKVBc16QVKNYnhXTmmK-xo7GIgBg/exec";
+function lead(stage,q){if(!A.email)return;var u={};["utm_source","utm_medium","utm_campaign","utm_content"].forEach(function(k){var v=QS.get(k);if(v)u[k]=v});if(VID)u.video=VID;var b={t:"apply",email:A.email,first:A.first||"",last:A.last||"",phone:A.phone?fullPhone(A.phone):"",answers:A,stage:stage,s:src(),u:u};if(q!==undefined)b.q=q;try{fetch(LEADS,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(b),keepalive:true}).catch(function(){})}catch(e){}}
 var CSS='.apx{position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;background:rgba(17,17,17,.6);overflow-y:auto;opacity:0;transition:opacity .2s;font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;color:#111;-webkit-font-smoothing:antialiased}'+
 '.apx.on{opacity:1}.apx *{box-sizing:border-box;min-width:0}'+
 '.apx .apw{position:relative;width:100%;max-width:620px;background:#fff;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translateY(12px);transition:transform .2s,max-width .25s;margin:auto 0}'+
@@ -125,6 +127,7 @@ function next(){
     if(q.type==="email"&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)){$("err").textContent="That email doesn't look right.";return}
     if(q.type==="tel"&&fullPhone(val).replace(/\D/g,"").length<8){$("err").textContent="Add your full phone number.";return}
     A[q.k]=val;save();
+    if(Q.indexOf(q)>=2)lead(q.k==="email"?"email":(q.k==="phone"?"contact":"answers"));
     if(i<CONTACT_AFTER){var p=send("/api/event",{t:"partial",p:PID,v:VID,f:A.first||"",l:A.last||"",e:A.email||""});if(p&&p.catch)p.catch(function(){})}
   }
   if(i===0)ev("a_start");
@@ -135,7 +138,7 @@ function next(){
 function finish(){
   $("bar").style.width="100%";
   var ok=qualified();
-  ev(ok?"a_qualified":"a_pack");var pr=post(ok?"qualified":"pack");
+  ev(ok?"a_qualified":"a_pack");lead(ok?"qualified":"pack",ok);var pr=post(ok?"qualified":"pack");
   if(ok&&pr)pr.then(function(r){return r&&r.json()}).then(function(j){if(j&&j.wa){WHATSAPP=j.wa;var c=$("alt");if(c)c.outerHTML=contactLine()}}).catch(function(){});
   $("box").innerHTML='<div class="wait" id="wait"><h2>Please wait</h2><div class="spin"><b></b></div><p class="hint">'+(ok?"Finding the best available times…":"Reviewing your answers…")+'</p></div><div id="stage" class="hide"></div>';
   if(ok){calendar();setTimeout(reveal,1000)}else setTimeout(pack,1000);
