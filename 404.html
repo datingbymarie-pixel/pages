@@ -291,10 +291,142 @@ if (typeof module !== "undefined") module.exports = MP;
     setTimeout(offer, 7000);
     return;
   }
+  /* ---------- student area: datingbymarie.com/learn ---------- */
+  function learn() {
+    document.title = "My courses · Dating by Marie";
+    document.getElementById("pagefonts").setAttribute("href", "https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;500;600&display=swap");
+    var st = document.createElement("style");
+    st.textContent = [
+      "body{background:#F4F2F2;font-family:Inter,system-ui,sans-serif;color:#111}",
+      ".ln-top{display:flex;align-items:center;gap:12px;padding:16px 24px;background:#fff;border-bottom:1px solid #eee;position:sticky;top:0;z-index:5}",
+      ".ln-top b{font-family:'Libre Baskerville',Georgia,serif;font-weight:400;font-size:18px}.ln-top .sp{flex:1}.ln-top a{color:#62080E;font-size:14px;text-decoration:none;cursor:pointer}",
+      ".ln-wrap{max-width:1100px;margin:0 auto;padding:28px 20px 60px}",
+      ".ln-h{font-family:'Libre Baskerville',Georgia,serif;font-weight:400;font-size:30px;margin:0 0 6px}.ln-sub{opacity:.65;margin:0 0 24px}",
+      ".ln-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}",
+      ".ln-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 30px rgba(0,0,0,.06);cursor:pointer;text-align:left;border:0;padding:0;font:inherit;color:inherit}",
+      ".ln-card img,.ln-card .ph{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#62080E}.ln-card .in{padding:16px 18px 18px}.ln-card h3{margin:0 0 10px;font-family:'Libre Baskerville',Georgia,serif;font-weight:400;font-size:19px}",
+      ".ln-bar{height:6px;background:#eee;border-radius:9px;overflow:hidden}.ln-bar i{display:block;height:100%;background:#62080E}.ln-pc{font-size:13px;opacity:.6;margin-top:6px}",
+      ".ln-grid{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}",
+      ".ln-side{background:#fff;border-radius:16px;padding:14px;position:sticky;top:76px;max-height:calc(100vh - 100px);overflow:auto}",
+      ".ln-mod{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin:14px 8px 6px}",
+      ".ln-les{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:9px 8px;border-radius:9px;font:inherit;font-size:14px;color:inherit;cursor:pointer}",
+      ".ln-les:hover{background:#F4F2F2}.ln-les.on{background:#F7ECED;color:#62080E;font-weight:500}.ln-les.lock{opacity:.45;cursor:default}",
+      ".ln-dot{width:18px;height:18px;border-radius:50%;border:1.5px solid #ccc;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}.ln-dot.ok{background:#62080E;border-color:#62080E}",
+      ".ln-main{background:#fff;border-radius:16px;padding:26px 28px 30px;min-width:0}",
+      ".ln-main h2{font-family:'Libre Baskerville',Georgia,serif;font-weight:400;font-size:26px;margin:0 0 18px}",
+      ".ln-vid{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;margin-bottom:22px}.ln-vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}",
+      ".ln-txt p{font-size:16px;line-height:1.7;margin:0 0 16px}.ln-txt a{color:#62080E}",
+      ".ln-files a{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid #eee;border-radius:10px;margin-bottom:8px;color:#111;text-decoration:none}.ln-files a:hover{border-color:#62080E}",
+      ".ln-nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;padding-top:20px;border-top:1px solid #eee}",
+      ".ln-btn{border:0;border-radius:999px;padding:12px 22px;font:inherit;font-weight:600;cursor:pointer;background:#000;color:#fff}.ln-btn.ghost{background:#F4F2F2;color:#111}.ln-btn.done{background:#F7ECED;color:#62080E}",
+      ".ln-login{max-width:420px;margin:12vh auto;background:#fff;border-radius:20px;padding:30px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.07)}",
+      ".ln-login input{width:100%;box-sizing:border-box;padding:14px 18px;border-radius:999px;border:1px solid #ddd;font:inherit;font-size:16px;margin:14px 0 10px}",
+      ".ln-login .ln-btn{width:100%}.ln-err{color:#B42318;font-size:14px;min-height:20px}",
+      "@media(max-width:820px){.ln-grid{grid-template-columns:1fr}.ln-side{position:static;max-height:none}.ln-main{padding:20px 18px}.ln-h{font-size:25px}}"
+    ].join("\n");
+    document.head.appendChild(st);
+    var K = "mp_learn_k", tok = q.get("k");
+    if (tok) { try { localStorage.setItem(K, tok); } catch (e) {} history.replaceState(null, "", location.pathname + location.hash); }
+    else { try { tok = localStorage.getItem(K); } catch (e) {} }
+    var E = MP.esc, data = null;
+    function top(back) {
+      return '<div class="ln-top"><b>Dating by Marie</b><div class="sp"></div>' + (back ? '<a id="ln-back">← My courses</a>' : "") + (data ? '<a id="ln-out" style="margin-left:14px;opacity:.6">Log out</a>' : "") + "</div>";
+    }
+    function bindTop() {
+      var b = document.getElementById("ln-back"); if (b) b.onclick = function () { location.hash = ""; };
+      var o = document.getElementById("ln-out"); if (o) o.onclick = function () { try { localStorage.removeItem(K); } catch (e) {} tok = null; data = null; login(""); };
+    }
+    function login(msg) {
+      root.innerHTML = top(false) + '<div class="ln-login"><h1 class="ln-h" style="font-size:25px">My courses</h1><p class="ln-sub" style="margin:0">' + (msg || "Enter the email you used to buy. We send you your personal link to log in.") + '</p>' +
+        '<form id="ln-f"><input type="email" id="ln-e" placeholder="Your email" autocomplete="email" required><div class="ln-err" id="ln-err"></div><button class="ln-btn" type="submit">Send me my link</button></form></div>';
+      bindTop();
+      document.getElementById("ln-f").onsubmit = function (e) {
+        e.preventDefault();
+        var em = document.getElementById("ln-e").value.trim(), btn = this.querySelector("button");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { document.getElementById("ln-err").textContent = "Please enter a valid email."; return; }
+        btn.disabled = true; btn.textContent = "One second…";
+        fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ t: "learn-link", email: em }) })
+          .then(function (r) { return r.json(); }).then(function () {
+            root.innerHTML = top(false) + '<div class="ln-login"><h1 class="ln-h" style="font-size:25px">Check your inbox</h1><p class="ln-sub" style="margin:0">If this email has access to a course, your link arrives in the next 2 minutes. Check the Promotions tab too.</p></div>';
+          }).catch(function () { btn.disabled = false; btn.textContent = "Send me my link"; document.getElementById("ln-err").textContent = "Connection problem. Please try again."; });
+      };
+    }
+    function pct(c) { var n = 0, d = 0; c.modules.forEach(function (m) { m.lessons.forEach(function (l) { n++; if (l.done) d++; }); }); return n ? Math.round(100 * d / n) : 0; }
+    function all(c) { var out = []; c.modules.forEach(function (m) { m.lessons.forEach(function (l) { out.push(l); }); }); return out; }
+    function home() {
+      if (data.courses.length === 1 && !home.shown) { home.shown = true; location.hash = "c=" + data.courses[0].id; return; }
+      home.shown = true;
+      root.innerHTML = top(false) + '<div class="ln-wrap"><h1 class="ln-h">' + (data.name ? "Welcome, " + E(data.name.split(" ")[0]) : "My courses") + '</h1><p class="ln-sub">' + (data.courses.length ? "Pick up where you left off." : "You don't have a course yet with this email.") + '</p><div class="ln-cards">' +
+        data.courses.map(function (c) {
+          var p = pct(c);
+          return '<button class="ln-card" data-c="' + E(c.id) + '">' + (c.image ? '<img src="' + E(c.image) + '" alt="">' : '<div class="ph"></div>') + '<div class="in"><h3>' + E(c.name) + '</h3><div class="ln-bar"><i style="width:' + p + '%"></i></div><div class="ln-pc">' + p + "% done</div></div></button>";
+        }).join("") + "</div></div>";
+      bindTop();
+      Array.prototype.forEach.call(root.querySelectorAll("[data-c]"), function (b) { b.onclick = function () { location.hash = "c=" + b.getAttribute("data-c"); }; });
+    }
+    function fmtDay(ms) { return new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "long" }); }
+    function textHtml(t) {
+      return String(t || "").replace(/\r/g, "").split(/\n{2,}/).map(function (p) {
+        p = p.trim(); if (!p) return "";
+        var h = MP.rich(p).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+        return "<p>" + h + "</p>";
+      }).join("");
+    }
+    function course(cid, lid) {
+      var c = data.courses.filter(function (x) { return x.id === cid; })[0];
+      if (!c) { location.hash = ""; return; }
+      var list = all(c), cur = list.filter(function (l) { return l.id === lid; })[0];
+      if (!cur) cur = list.filter(function (l) { return l.open && !l.done; })[0] || list[0];
+      if (!cur) { root.innerHTML = top(data.courses.length > 1) + '<div class="ln-wrap"><h1 class="ln-h">' + E(c.name) + '</h1><p class="ln-sub">Lessons are coming soon.</p></div>'; bindTop(); return; }
+      var i = list.indexOf(cur), next = list[i + 1], prev = list[i - 1], p = pct(c);
+      var side = '<div class="ln-side"><div style="padding:4px 8px 8px"><b style="font-family:\'Libre Baskerville\',Georgia,serif;font-weight:400;font-size:17px">' + E(c.name) + '</b><div class="ln-bar" style="margin-top:10px"><i style="width:' + p + '%"></i></div><div class="ln-pc">' + p + "% done</div></div>" +
+        c.modules.map(function (m) {
+          return '<div class="ln-mod">' + E(m.title) + "</div>" + m.lessons.map(function (l) {
+            return '<button class="ln-les' + (l.id === cur.id ? " on" : "") + (l.open ? "" : " lock") + '" data-l="' + E(l.id) + '"' + (l.open ? "" : " disabled") + '><span class="ln-dot' + (l.done ? " ok" : "") + '">' + (l.done ? "✓" : l.open ? "" : "🔒") + "</span><span>" + E(l.title) + (l.open ? "" : '<br><small style="opacity:.8">Opens ' + fmtDay(l.opens) + "</small>") + "</span></button>";
+          }).join("");
+        }).join("") + "</div>";
+      var main = '<div class="ln-main"><h2>' + E(cur.title) + "</h2>";
+      if (!cur.open) main += '<p class="ln-sub">This lesson opens on ' + fmtDay(cur.opens) + ".</p>";
+      else {
+        var v = cur.video ? MP.videoEmbed(cur.video) : "";
+        if (v) main += '<div class="ln-vid"><iframe src="' + E(v) + '" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen title="Video"></iframe></div>';
+        if (cur.text) main += '<div class="ln-txt">' + textHtml(cur.text) + "</div>";
+        if ((cur.files || []).length) main += '<div class="ln-files" style="margin-top:18px"><div class="ln-mod" style="margin-left:0">Files</div>' + cur.files.map(function (f) { return '<a href="' + E(MP.safeUrl(f.url)) + '" target="_blank" rel="noopener">📄 ' + E(f.name || "Download") + "</a>"; }).join("") + "</div>";
+        main += '<div class="ln-nav"><button class="ln-btn ' + (cur.done ? "done" : "") + '" id="ln-done">' + (cur.done ? "✓ Completed" : "Mark as complete") + "</button>" +
+          (prev ? '<button class="ln-btn ghost" id="ln-prev">← Previous</button>' : "") + (next && next.open ? '<button class="ln-btn ghost" id="ln-next">Next lesson →</button>' : "") + "</div>";
+      }
+      main += "</div>";
+      root.innerHTML = top(data.courses.length > 1) + '<div class="ln-wrap"><div class="ln-grid">' + side + main + "</div></div>";
+      bindTop();
+      window.scrollTo(0, 0);
+      Array.prototype.forEach.call(root.querySelectorAll("[data-l]"), function (b) { b.onclick = function () { location.hash = "c=" + c.id + "&l=" + b.getAttribute("data-l"); }; });
+      var go = function (l) { location.hash = "c=" + c.id + "&l=" + l.id; };
+      var pb = document.getElementById("ln-prev"); if (pb) pb.onclick = function () { go(prev); };
+      var nb = document.getElementById("ln-next"); if (nb) nb.onclick = function () { go(next); };
+      var db = document.getElementById("ln-done");
+      if (db) db.onclick = function () {
+        cur.done = !cur.done;
+        fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ t: "learn-done", k: tok, course: c.id, lesson: cur.id, done: cur.done }), keepalive: true }).catch(function () {});
+        if (cur.done && next && next.open) go(next); else course(c.id, cur.id);
+      };
+    }
+    function route() {
+      if (!data) return;
+      var h = new URLSearchParams(location.hash.slice(1));
+      if (h.get("c")) course(h.get("c"), h.get("l")); else home();
+    }
+    window.addEventListener("hashchange", route);
+    if (!tok) return login("");
+    fetch(API + "?learn=" + encodeURIComponent(tok)).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) { try { localStorage.removeItem(K); } catch (e) {} return login(d.error); }
+      data = d; route();
+    }).catch(function () { root.innerHTML = '<div class="mp-missing"><h1>Connection problem</h1><p>Please reload the page.</p></div>'; });
+  }
   function missing() {
     document.title = "Page not found";
     root.innerHTML = '<div class="mp-missing"><h1>This page is not available</h1><p>Check the link, or come back a bit later.</p></div>';
   }
+  if (slug === "learn") return learn();
   if (!slug || slug === "index.html") return toMain();
 
   // keep the page for 10 minutes in this browser so a second visit opens instantly
