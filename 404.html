@@ -47,8 +47,9 @@ body{-webkit-font-smoothing:antialiased}
 .mp-quote p{font-family:var(--mp-heading);font-size:21px;line-height:1.5;margin:0 0 14px}
 .mp-quote cite{font-style:normal;font-size:14px;font-weight:600;color:var(--mp-accent)}
 .mp-divider hr{border:0;border-top:1px solid currentColor;opacity:.15;margin:10px 0}
-.mp-form .mp-card{background:#fff;border-radius:22px;padding:26px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 40px rgba(0,0,0,.07);text-align:left;max-width:520px;margin:0 auto}
-.mp-form .mp-ft{font-family:var(--mp-heading);font-size:22px;margin:0 0 16px;text-align:center}
+.mp-form .mp-card,.mp-pay .mp-card{background:#fff;border-radius:22px;padding:26px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 40px rgba(0,0,0,.07);text-align:left;max-width:520px;margin:0 auto}
+.mp-pay .mp-card{text-align:center}
+.mp-form .mp-ft,.mp-pay .mp-ft{font-family:var(--mp-heading);font-size:22px;margin:0 0 16px;text-align:center}
 .mp-form input{width:100%;padding:16px 20px;border-radius:999px;border:1.5px solid #e3dfdf;font:inherit;font-size:16px;margin-bottom:12px;background:#faf9f9;color:#111;outline:none;transition:border-color .15s}
 .mp-form input:focus{border-color:var(--mp-accent);background:#fff}
 .mp-form .mp-hint{font-size:12px;opacity:.6;margin:-6px 0 12px 20px}
@@ -56,6 +57,7 @@ body{-webkit-font-smoothing:antialiased}
 .mp-form .mp-err{color:#b00020;font-size:14px;text-align:center;margin:10px 0 0;display:none}
 .mp-form .mp-done{text-align:center;padding:16px 6px}
 .mp-form .mp-done .mp-tick{width:54px;height:54px;border-radius:50%;background:var(--mp-accent);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.mp-price{font-family:var(--mp-heading);font-size:40px;line-height:1.1;text-align:center;margin:4px 0 18px;color:var(--mp-text)}
 .mp-foot{text-align:center;font-size:12px;opacity:.5;padding:10px 24px 30px}
 @container (max-width:600px){.mp-page{padding:44px 20px 56px}.mp-h.s-xl{font-size:38px}.mp-h.s-l{font-size:32px}.mp-h.s-m{font-size:26px}.mp-t{font-size:17px}.mp-t.s-l{font-size:19px}.mp-form .mp-card{padding:20px}}
 </style>
@@ -148,8 +150,9 @@ var MP = (function () {
     ".mp-quote p{font-family:var(--mp-heading);font-size:21px;line-height:1.5;margin:0 0 14px}",
     ".mp-quote cite{font-style:normal;font-size:14px;font-weight:600;color:var(--mp-accent)}",
     ".mp-divider hr{border:0;border-top:1px solid currentColor;opacity:.15;margin:10px 0}",
-    ".mp-form .mp-card{background:#fff;border-radius:22px;padding:26px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 40px rgba(0,0,0,.07);text-align:left;max-width:520px;margin:0 auto}",
-    ".mp-form .mp-ft{font-family:var(--mp-heading);font-size:22px;margin:0 0 16px;text-align:center}",
+    ".mp-form .mp-card,.mp-pay .mp-card{background:#fff;border-radius:22px;padding:26px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 40px rgba(0,0,0,.07);text-align:left;max-width:520px;margin:0 auto}",
+    ".mp-pay .mp-card{text-align:center}",
+    ".mp-form .mp-ft,.mp-pay .mp-ft{font-family:var(--mp-heading);font-size:22px;margin:0 0 16px;text-align:center}",
     ".mp-form input{width:100%;padding:16px 20px;border-radius:999px;border:1.5px solid #e3dfdf;font:inherit;font-size:16px;margin-bottom:12px;background:#faf9f9;color:#111;outline:none;transition:border-color .15s}",
     ".mp-form input:focus{border-color:var(--mp-accent);background:#fff}",
     ".mp-form .mp-hint{font-size:12px;opacity:.6;margin:-6px 0 12px 20px}",
@@ -157,6 +160,7 @@ var MP = (function () {
     ".mp-form .mp-err{color:#b00020;font-size:14px;text-align:center;margin:10px 0 0;display:none}",
     ".mp-form .mp-done{text-align:center;padding:16px 6px}",
     ".mp-form .mp-done .mp-tick{width:54px;height:54px;border-radius:50%;background:var(--mp-accent);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}",
+    ".mp-price{font-family:var(--mp-heading);font-size:40px;line-height:1.1;text-align:center;margin:4px 0 18px;color:var(--mp-text)}",
     ".mp-foot{text-align:center;font-size:12px;opacity:.5;padding:10px 24px 30px}",
     "@container (max-width:600px){.mp-page{padding:44px 20px 56px}.mp-h.s-xl{font-size:38px}.mp-h.s-l{font-size:32px}.mp-h.s-m{font-size:26px}.mp-t{font-size:17px}.mp-t.s-l{font-size:19px}.mp-form .mp-card{padding:20px}}"
   ].join("\n");
@@ -195,8 +199,30 @@ var MP = (function () {
         h += '<div class="mp-err"></div>';
         if (b.consent) h += '<p class="mp-consent">' + rich(b.consent) + "</p>";
         return open + '<form class="mp-card" data-mp-form="' + esc(b.id) + '" novalidate>' + h + "</form></div>";
+      case "pay":
+        var ready = b.plink && b.plink.url && b.plink.hash === payHash(b);
+        if (!ready && !ctx.editor) return "";
+        var ph = "";
+        if (b.title) ph += '<div class="mp-ft">' + rich(b.title) + "</div>";
+        if (b.showPrice !== false && Number(b.amount) > 0) ph += '<div class="mp-price">' + esc(money(b.amount, b.currency)) + "</div>";
+        ph += '<a class="mp-btn full" href="' + esc(ready ? b.plink.url : "#") + '" data-mp-pay="1">' + esc(b.button || "Buy now") + "</a>";
+        if (b.small) ph += '<p class="mp-consent">' + rich(b.small) + "</p>";
+        if (!ready) ph += '<div class="mp-empty" style="margin-top:12px">Payment link not made yet: click "Create payment link" on the right.</div>';
+        return open + '<div class="mp-card">' + ph + "</div></div>";
       default: return "";
     }
+  }
+
+  /* must match payHash_ in admin/Pay.js */
+  function payHash(b) {
+    return [String(b.product || "").trim(), Math.round(Number(b.amount) * 100) || 0, String(b.currency || "usd").toLowerCase(),
+      b.after === "redirect" ? String(b.redirect || "").trim() : "msg:" + String(b.doneMessage || "").trim(), b.phone ? 1 : 0].join("|");
+  }
+  function money(n, cur) {
+    var c = String(cur || "usd").toLowerCase(), v = Number(n) || 0;
+    var whole = Math.round(v) === v;
+    var t = v.toLocaleString("en-US", { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 });
+    return ({ usd: "$", eur: "€", gbp: "£", aed: "AED " }[c] || c.toUpperCase() + " ") + t;
   }
 
   function render(page, ctx) {
@@ -215,7 +241,7 @@ var MP = (function () {
     return '<div class="mp-done"><div class="mp-tick">&#10003;</div><div class="mp-ft">' + rich(b.doneTitle || "You're in") + '</div><p class="mp-t s-s">' + rich(b.message || "Check your inbox.") + "</p></div>";
   }
 
-  return { render: render, css: CSS, fontsHref: fontsHref, esc: esc, rich: rich, doneHtml: doneHtml, theme: theme, DEFAULT_THEME: DEFAULT_THEME, FONTS: Object.keys(FONTS), videoEmbed: videoEmbed, safeUrl: safeUrl };
+  return { render: render, css: CSS, fontsHref: fontsHref, esc: esc, rich: rich, doneHtml: doneHtml, theme: theme, DEFAULT_THEME: DEFAULT_THEME, FONTS: Object.keys(FONTS), videoEmbed: videoEmbed, safeUrl: safeUrl, payHash: payHash, money: money };
 })();
 if (typeof module !== "undefined") module.exports = MP;
 
@@ -300,6 +326,17 @@ if (typeof module !== "undefined") module.exports = MP;
     // pass the visitor's tracking (?v=, utm_…) on to the next page
     var pass = params();
     Array.prototype.forEach.call(root.querySelectorAll("[data-mp-link]"), function (a) { a.href = withParams(a.href, pass); });
+    // payment buttons: Stripe gets where the buyer came from (video / utm) and the email if he signed up before
+    Array.prototype.forEach.call(root.querySelectorAll("[data-mp-pay]"), function (a) {
+      try {
+        var u = new URL(a.href); if (!/stripe\.com$/.test(u.hostname)) return;
+        var from = [pass.v ? "v-" + pass.v : "", pass.utm_source || "", pass.utm_campaign || ""].filter(String).join("_").replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 190);
+        u.searchParams.set("client_reference_id", from ? slug.slice(0, 40) + "__" + from : slug.slice(0, 40));
+        var em = ""; try { em = localStorage.getItem("mp_email") || ""; } catch (e) {}
+        if (em) u.searchParams.set("prefilled_email", em);
+        a.href = u.toString();
+      } catch (e) {}
+    });
     Array.prototype.forEach.call(root.querySelectorAll("form[data-mp-form]"), function (f) {
       var b = (page.blocks || []).filter(function (x) { return x.id === f.getAttribute("data-mp-form"); })[0] || {};
       f.addEventListener("submit", function (e) { e.preventDefault(); submit(f, b, pass); });
@@ -324,6 +361,7 @@ if (typeof module !== "undefined") module.exports = MP;
     var ph = f.querySelector('[name="phone"]');
     if (ph && ph.required && data.phone.replace(/\D/g, "").length < 7) return fail("Please enter your phone number with the country code.");
     if (data.phone && !/^\+/.test(data.phone) && data.phone.replace(/\D/g, "").length >= 7 && !/^00/.test(data.phone)) data.phone = "+" + data.phone.replace(/^\s+/, "");
+    try { localStorage.setItem("mp_email", data.email); } catch (e) {}
     btn.disabled = true; btn.textContent = "One second…";
     var done = false;
     var finish = function () {
