@@ -223,12 +223,13 @@ if (typeof module !== "undefined") module.exports = MP;
 <script>
 (function () {
   var API = "https://script.google.com/macros/s/AKfycbya0Snk5fbYX-Z6D5nd4txCw4SEQtWQPnTnqLxGB3AKVBc16QVKNYnhXTmmK-xo7GIgBg/exec";
-  var BASE = "/pages/";                       // e.g. /pages/
+  var BASE = "/";                       // e.g. /pages/
   var q = new URLSearchParams(location.search);
   var slug = q.get("p");
   if (!slug) {                                     // clean link: /pages/<slug>
     var path = location.pathname;
     if (path.indexOf(BASE) === 0) path = path.slice(BASE.length);
+    path = path.replace(/^\/?pages\//, "");      // old links: /pages/<slug>
     slug = path.replace(/^\/+|\/+$/g, "").split("/")[0];
   }
   slug = decodeURIComponent(slug || "").toLowerCase();
@@ -241,11 +242,13 @@ if (typeof module !== "undefined") module.exports = MP;
     }).catch(function () { root.innerHTML = '<div class="mp-missing"><h1>Connection problem</h1><p>Please try the link again.</p></div>'; });
     return;
   }
+  // not one of these pages: send the visitor on to the main site (www), same address
+  function toMain() { location.replace("https://www.datingbymarie.com" + location.pathname + location.search + location.hash); }
   function missing() {
     document.title = "Page not found";
     root.innerHTML = '<div class="mp-missing"><h1>This page is not available</h1><p>Check the link, or come back a bit later.</p></div>';
   }
-  if (!slug || slug === "index.html") return missing();
+  if (!slug || slug === "index.html") return toMain();
 
   // keep the page for 10 minutes in this browser so a second visit opens instantly
   var KEY = "mp_page_" + slug, cached = null;
@@ -255,7 +258,7 @@ if (typeof module !== "undefined") module.exports = MP;
   fetch(API + "?p=" + encodeURIComponent(slug) + (cached ? "&nv=1" : ""))
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      if (!d.ok) { try { localStorage.removeItem(KEY); } catch (e) {} return missing(); }
+      if (!d.ok) { try { localStorage.removeItem(KEY); } catch (e) {} return toMain(); }
       try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), page: d.page })); } catch (e) {}
       if (!cached || JSON.stringify(cached.page) !== JSON.stringify(d.page)) show(d.page);
     })
