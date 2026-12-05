@@ -356,8 +356,8 @@ if (typeof module !== "undefined") module.exports = MP;
     return;
   }
   // not one of these pages: send the visitor on to the main site (www), same address
-  // Until the switch-over, addresses that are not a page here go to the old site (Systeme on www). After it, www is this site too.
-  var OLD_SITE = /^www\./.test(location.hostname) ? "" : "https://www.datingbymarie.com";
+  // Since the switch-over (2026-12-05) www is this site too, so there is no old site to send visitors to.
+  var OLD_SITE = "";
   function toMain() { if (!OLD_SITE) return missing(); location.replace(OLD_SITE + location.pathname + location.search + location.hash); }
   // a link clicked in an email: count it, then go where the link points
   if (q.get("c") && q.get("u")) {
