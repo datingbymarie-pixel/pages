@@ -22,8 +22,9 @@ var Q=[
  {k:"income",t:"What is your current professional situation?",type:"choice",opts:INCOME}
 ];
 var CONTACT_AFTER=3;
+var PREVIEW=/googleusercontent\.com$/.test(location.hostname)||location.href==="about:srcdoc";   // Marie Pages preview: nothing is sent
 var LEADS="https://script.google.com/macros/s/AKfycbya0Snk5fbYX-Z6D5nd4txCw4SEQtWQPnTnqLxGB3AKVBc16QVKNYnhXTmmK-xo7GIgBg/exec";
-function lead(stage,q){if(!A.email)return;var u={};["utm_source","utm_medium","utm_campaign","utm_content"].forEach(function(k){var v=QS.get(k);if(v)u[k]=v});if(VID)u.video=VID;var b={t:"apply",email:A.email,first:A.first||"",last:A.last||"",phone:A.phone?fullPhone(A.phone):"",answers:A,stage:stage,s:src(),u:u};if(q!==undefined)b.q=q;try{fetch(LEADS,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(b),keepalive:true}).catch(function(){})}catch(e){}}
+function lead(stage,q){if(!A.email||PREVIEW)return;var u={};["utm_source","utm_medium","utm_campaign","utm_content"].forEach(function(k){var v=QS.get(k);if(v)u[k]=v});if(VID)u.video=VID;var b={t:"apply",email:A.email,first:A.first||"",last:A.last||"",phone:A.phone?fullPhone(A.phone):"",answers:A,stage:stage,s:src(),u:u};if(q!==undefined)b.q=q;try{fetch(LEADS,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(b),keepalive:true}).catch(function(){})}catch(e){}}
 var CSS='.apx{position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;background:rgba(17,17,17,.6);overflow-y:auto;opacity:0;transition:opacity .2s;font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;color:#111;-webkit-font-smoothing:antialiased}'+
 '.apx.on{opacity:1}.apx *{box-sizing:border-box;min-width:0}'+
 '.apx .apw{position:relative;width:100%;max-width:620px;background:#fff;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translateY(12px);transition:transform .2s,max-width .25s;margin:auto 0}'+
@@ -79,7 +80,7 @@ try{var s0=JSON.parse(localStorage.getItem("tsm_apply")||"null");if(s0&&s0.A){A=
 function save(){try{localStorage.setItem("tsm_apply",JSON.stringify({A:A,cc:cc}))}catch(e){}}
 var PID=(function(){try{var p=localStorage.getItem("tsm_pid");if(!p){p=Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem("tsm_pid",p)}return p}catch(e){return ""}})();
 function src(){return SRC||DEF_SRC}
-function send(path,obj){try{return fetch(BASE+path,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(obj),keepalive:true})}catch(e){return null}}
+function send(path,obj){if(PREVIEW)return null;try{return fetch(BASE+path,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(obj),keepalive:true})}catch(e){return null}}
 function ev(t){var p=send("/api/event",{t:t,v:VID,p:PID,s:src().slice(0,40),c:(QS.get("utm_campaign")||"").slice(0,80),e:(QS.get("e")||"").slice(0,200)});if(p&&p.catch)p.catch(function(){})}
 window.addEventListener("message",function(e){if(e.data&&e.data.event==="calendly.event_scheduled")ev("booked")});
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
