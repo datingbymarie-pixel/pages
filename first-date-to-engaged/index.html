@@ -70,6 +70,7 @@ body{-webkit-font-smoothing:antialiased}
 .mp-price{font-family:var(--mp-heading);font-size:40px;line-height:1.1;text-align:center;margin:4px 0 18px;color:var(--mp-text)}
 .mp-foot{text-align:center;font-size:12px;opacity:.5;padding:10px 24px 30px}
 .mp-wrap.glow{position:relative;overflow:hidden}
+.mp-wrap.bare .mp-page{max-width:none;padding:0}.mp-b.mp-html{margin:0}
 .mp-wrap.glow:before{content:'';position:absolute;left:50%;top:-260px;width:1400px;height:520px;transform:translateX(-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--mp-accent) 16%,transparent),color-mix(in srgb,var(--mp-accent) 5%,transparent) 60%,transparent);pointer-events:none}
 .mp-wrap.glow .mp-page,.mp-wrap.glow .mp-foot{position:relative}
 .mp-icon .mp-ic{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 10px 30px rgba(17,17,17,.08);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px}
@@ -216,6 +217,7 @@ var MP = (function () {
     ".mp-foot{text-align:center;font-size:12px;opacity:.5;padding:10px 24px 30px}",
     // lead magnet look (Antoine BM style): soft glow, icon circle, plain kicker, centered pill form
     ".mp-wrap.glow{position:relative;overflow:hidden}",
+    ".mp-wrap.bare .mp-page{max-width:none;padding:0}.mp-b.mp-html{margin:0}",
     ".mp-wrap.glow:before{content:'';position:absolute;left:50%;top:-260px;width:1400px;height:520px;transform:translateX(-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--mp-accent) 16%,transparent),color-mix(in srgb,var(--mp-accent) 5%,transparent) 60%,transparent);pointer-events:none}",
     ".mp-wrap.glow .mp-page,.mp-wrap.glow .mp-foot{position:relative}",
     ".mp-icon .mp-ic{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 10px 30px rgba(17,17,17,.08);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px}",
@@ -263,6 +265,10 @@ var MP = (function () {
         return open + "<blockquote><p>" + rich(b.text) + "</p>" + (b.author ? "<cite>" + esc(b.author) + "</cite>" : "") + "</blockquote></div>";
       case "spacer": return '<div class="mp-b mp-spacer"' + bid + ' style="height:' + (parseInt(b.height, 10) || 40) + 'px;margin:0"></div>';
       case "divider": return open + "<hr></div>";
+      case "html":
+        // custom code (a whole page design copied from another tool). In the editor it is shown in a frame so its styles stay inside.
+        if (ctx.editor) return '<div class="mp-b mp-html"' + bid + '><iframe class="mp-code" sandbox="allow-same-origin allow-scripts" srcdoc="' + esc('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"></head><body style="margin:0">' + String(b.html || "") + "</body></html>") + '" onload="try{this.style.height=Math.min(this.contentDocument.documentElement.scrollHeight,30000)+\'px\'}catch(e){}" style="width:100%;height:700px;border:0;display:block;pointer-events:none"></iframe></div>';
+        return '<div class="mp-b mp-html" data-mp-html="' + esc(b.id) + '">' + String(b.html || "") + "</div>";
       case "form":
         var f = b.fields || {}, h = "";
         if (b.title) h += '<div class="mp-ft">' + rich(b.title) + "</div>";
@@ -313,6 +319,8 @@ var MP = (function () {
     var body = (page.blocks || []).map(function (b) { return block(b, ctx); }).join("");
     if (ctx.editor && !(page.blocks || []).length) body = '<div class="mp-empty">This page is empty. Add a block from the left.</div>';
     var foot = page.footer ? '<div class="mp-foot">' + rich(page.footer) + "</div>" : "";
+    var bare = (page.blocks || []).length && (page.blocks || []).every(function (b) { return b.type === "html"; });
+    if (bare) return '<div class="mp-wrap bare" style="' + esc(vars) + '"><div class="mp-page">' + body + "</div>" + foot + "</div>";
     return '<div class="mp-wrap' + (t.glow ? " glow" : "") + '" style="' + esc(vars) + '"><div class="mp-page">' + body + "</div>" + foot + "</div>";
   }
 
@@ -551,10 +559,43 @@ if (typeof module !== "undefined") module.exports = MP;
         a.href = u.toString();
       } catch (e) {}
     });
+    runCode(page, pass);
     Array.prototype.forEach.call(root.querySelectorAll("form[data-mp-form]"), function (f) {
       var b = (page.blocks || []).filter(function (x) { return x.id === f.getAttribute("data-mp-form"); })[0] || {};
       f.addEventListener("submit", function (e) { e.preventDefault(); submit(f, b, pass); });
     });
+  }
+  /* custom code blocks: run their scripts (innerHTML does not), and give them MP_SIGNUP to save a sign-up here */
+  var codeRan = false;
+  function runCode(page, pass) {
+    var holder = root.querySelector("[data-mp-html]");
+    if (!holder) return;
+    if (codeRan) { location.reload(); return; }   // the page changed while open: start clean
+    codeRan = true;
+    window.MP_SIGNUP = function (o) {
+      o = o || {};
+      var params = {}; Object.keys(pass).forEach(function (k) { params[k] = pass[k]; });
+      var extra = o.fields || {}; Object.keys(extra).forEach(function (k) { if (extra[k] != null && extra[k] !== "") params[k] = String(extra[k]).slice(0, 300); });
+      var phone = String(o.phone || "").trim();
+      if (phone && !/^\+/.test(phone) && phone.replace(/\D/g, "").length >= 7 && !/^00/.test(phone)) phone = "+" + phone;
+      try { if (o.email) localStorage.setItem("mp_email", String(o.email).trim()); } catch (e) {}
+      var data = { p: slug, f: o.form || holder.getAttribute("data-mp-html"), name: String(o.name || "").trim(), email: String(o.email || "").trim(), phone: phone, params: params, ref: document.referrer };
+      return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data), keepalive: true })
+        .then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: "Connection problem. Please try again." }; });
+    };
+    // scripts written for a page that is still loading: DOMContentLoaded / load have already happened here
+    var dAdd = document.addEventListener, wAdd = window.addEventListener;
+    document.addEventListener = function (t, f, o) { if (t === "DOMContentLoaded") return setTimeout(f, 0); return dAdd.call(document, t, f, o); };
+    window.addEventListener = function (t, f, o) { if (t === "load" && document.readyState === "complete") return setTimeout(f, 0); return wAdd.call(window, t, f, o); };
+    var list = Array.prototype.slice.call(root.querySelectorAll("[data-mp-html] script"));
+    (function next() {
+      var old = list.shift();
+      if (!old) { setTimeout(function () { document.addEventListener = dAdd; window.addEventListener = wAdd; }, 0); return; }
+      var sc = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { sc.setAttribute(a.name, a.value); });
+      if (old.src) { sc.onload = sc.onerror = next; old.parentNode.replaceChild(sc, old); }
+      else { sc.text = old.text; old.parentNode.replaceChild(sc, old); next(); }
+    })();
   }
   function withParams(url, pass) {
     try {
