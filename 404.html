@@ -260,7 +260,7 @@ if (typeof module !== "undefined") module.exports = MP;
       if (shown) return; shown = true;
       root.innerHTML = '<div class="mp-missing"><h1>Continue</h1><p><a href="' + dest.replace(/"/g, "%22") + '" rel="noopener">Go to ' + host.replace(/</g, "") + "</a></p></div>";
     };
-    fetch(API + "?c=" + encodeURIComponent(c.c) + "&u=" + encodeURIComponent(dest) + "&s=" + encodeURIComponent(c.s))
+    fetch(API + "?ck=" + encodeURIComponent(c.c) + "&u=" + encodeURIComponent(dest) + "&s=" + encodeURIComponent(c.s))
       .then(function (r) { return r.json(); }).then(function (d) { if (d.ok && !shown) { shown = true; location.replace(dest); } else offer(); }).catch(offer);
     setTimeout(offer, 7000);
     return;
