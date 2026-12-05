@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dating by Marie</title>
 <meta name="description" content="">
+<!--MP_META-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://script.google.com">
 <link id="pagefonts" rel="stylesheet" href="">
@@ -432,16 +433,19 @@ if (typeof module !== "undefined") module.exports = MP;
   // keep the page for 10 minutes in this browser so a second visit opens instantly
   var KEY = "mp_page_" + slug, cached = null;
   try { cached = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-  if (cached && Date.now() - cached.t < 600000) show(cached.page);
+  // the page's own file on the site carries a copy of the page (for link previews), so it opens at once
+  var pre = window.MP_PRELOAD && window.MP_PRELOAD.slug === slug ? window.MP_PRELOAD.page : null, shown = null;
+  if (cached && Date.now() - cached.t < 600000) { shown = cached.page; show(shown); }
+  else if (pre) { shown = pre; show(shown); }
 
   fetch(API + "?p=" + encodeURIComponent(slug) + (cached ? "&nv=1" : ""))
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d.ok) { try { localStorage.removeItem(KEY); } catch (e) {} return toMain(); }
       try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), page: d.page })); } catch (e) {}
-      if (!cached || JSON.stringify(cached.page) !== JSON.stringify(d.page)) show(d.page);
+      if (!shown || JSON.stringify(shown) !== JSON.stringify(d.page)) show(d.page);
     })
-    .catch(function () { if (!cached) missing(); });
+    .catch(function () { if (!shown) missing(); });
 
   function params() {
     var o = {};

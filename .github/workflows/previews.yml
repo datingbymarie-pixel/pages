@@ -1,0 +1,34 @@
+# Link previews: every 5 minutes, writes one real file per published page
+# (title, description, share picture) so WhatsApp/Instagram can show a preview.
+name: Link previews
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [index.html, .github/previews.py]
+permissions:
+  contents: write
+concurrency:
+  group: previews
+  cancel-in-progress: false
+jobs:
+  previews:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pillow
+      - run: python .github/previews.py
+      - name: Save changes
+        run: |
+          git config user.name "Marie Pages"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -m "Update link previews"
+          git push
