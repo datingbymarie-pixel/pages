@@ -1,5 +1,8 @@
-# Link previews: every 5 minutes, writes one real file per published page
-# (title, description, share picture) so WhatsApp/Instagram can show a preview.
+# Link previews + ready copies: one real file per published page (title, description,
+# share picture, and a copy of the page so it opens at once).
+# Since 2026-12-06 one run keeps going for ~5.5 hours and checks for changes every 15 seconds,
+# so a page saved in the editor is fresh on the site within about 30 seconds.
+# The 5-minute timer only restarts it when it stops.
 name: Link previews
 on:
   schedule:
@@ -16,19 +19,25 @@ concurrency:
 jobs:
   previews:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install --quiet pillow
-      - run: python .github/previews.py
-      - name: Save changes
+      - name: Keep ready copies fresh (checks every 15 seconds)
         run: |
           git config user.name "Marie Pages"
           git config user.email "actions@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
-          git commit -m "Update link previews"
-          git push
+          end=$((SECONDS + 19800))
+          while [ $SECONDS -lt $end ]; do
+            git pull -q --rebase || git rebase --abort || true
+            python .github/previews.py || true
+            git add -A
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Update link previews"
+              git push -q || { git pull -q --rebase && git push -q; } || true
+            fi
+            sleep 15
+          done
