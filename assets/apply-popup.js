@@ -82,7 +82,7 @@ var PID=(function(){try{var p=localStorage.getItem("tsm_pid");if(!p){p=Math.rand
 function src(){return SRC||DEF_SRC}
 function send(path,obj){if(PREVIEW)return null;try{return fetch(BASE+path,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(obj),keepalive:true})}catch(e){return null}}
 function ev(t){var p=send("/api/event",{t:t,v:VID,p:PID,s:src().slice(0,40),c:(QS.get("utm_campaign")||"").slice(0,80),e:(QS.get("e")||"").slice(0,200)});if(p&&p.catch)p.catch(function(){})}
-window.addEventListener("message",function(e){if(e.data&&e.data.event==="calendly.event_scheduled"){ev("booked");lead("booked",true)}});
+window.addEventListener("message",function(e){if(e.data&&e.data.event==="calendly.event_scheduled"){ev("booked");lead("booked",true);/* after booking he always lands on the "not confirmed yet" page (Calendly's own redirect may stay inside the pop-up) */setTimeout(function(){location.href="/call-confirmed?invitee_first_name="+encodeURIComponent(cap(A.first||""))+"&invitee_email="+encodeURIComponent(A.email||"")},1200)}});
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function qualified(){return INCOME.indexOf(A.income)>=QUALIFIED_FROM}
 function $(id){return root?root.querySelector("#"+id):null}
