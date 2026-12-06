@@ -193,12 +193,16 @@ window.MPApply={open:open,close:close};
 /* "Finish your application" link from the follow-up emails (2026-12-06): fills in what he already answered, opens where he stopped */
 (function(){var tok=QS.get("resume");if(!tok||PREVIEW)return;
   try{var u=new URL(location.href);u.searchParams.delete("resume");history.replaceState(null,"",u.toString())}catch(e){}
+  // open the form at once with a loading step, so he never sees the page without it (2026-12-06)
+  var shown=false,show=function(){if(shown)return;shown=true;open("resume",0);var b=$("box");if(b&&!A.email)b.innerHTML='<div class="wait" id="wait"><h2>Loading your answers</h2><div class="spin"><b></b></div><p class="hint">One moment, you continue where you stopped.</p></div>'};
+  if(document.body)show();else document.addEventListener("DOMContentLoaded",show);
+  var goTo=function(at){if(!root){open("resume",at);return}i=at;sent=at>CONTACT_AFTER;if(i>=Q.length){i=Q.length-1;finish()}else render()};
   fetch(LEADS+"?resume="+encodeURIComponent(tok)).then(function(r){return r.json()}).then(function(d){
-    if(!d||!d.ok)return;
+    if(!d||!d.ok){goTo(0);return}
     A={first:d.first||"",last:d.last||"",email:d.email||"",phone:d.phone||""};var an=d.answers||{};Object.keys(an).forEach(function(k){A[k]=an[k]});save();
     var at=0;while(at<Q.length&&A[Q[at].k])at++;
-    var go=function(){open("resume",at)};if(document.body)go();else document.addEventListener("DOMContentLoaded",go);
-  }).catch(function(){});
+    var go=function(){show();goTo(at)};if(document.body)go();else document.addEventListener("DOMContentLoaded",go);
+  }).catch(function(){goTo(0)});
 })();
 document.addEventListener("click",function(e){
   var a=e.target.closest&&e.target.closest('a[href*="selection-audit.datingbymarie.workers.dev/apply"]');
