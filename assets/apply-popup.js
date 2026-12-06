@@ -82,7 +82,7 @@ var PID=(function(){try{var p=localStorage.getItem("tsm_pid");if(!p){p=Math.rand
 function src(){return SRC||DEF_SRC}
 function send(path,obj){if(PREVIEW)return null;try{return fetch(BASE+path,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(obj),keepalive:true})}catch(e){return null}}
 function ev(t){var p=send("/api/event",{t:t,v:VID,p:PID,s:src().slice(0,40),c:(QS.get("utm_campaign")||"").slice(0,80),e:(QS.get("e")||"").slice(0,200)});if(p&&p.catch)p.catch(function(){})}
-window.addEventListener("message",function(e){if(e.data&&e.data.event==="calendly.event_scheduled")ev("booked")});
+window.addEventListener("message",function(e){if(e.data&&e.data.event==="calendly.event_scheduled"){ev("booked");lead("booked",true)}});
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function qualified(){return INCOME.indexOf(A.income)>=QUALIFIED_FROM}
 function $(id){return root?root.querySelector("#"+id):null}
@@ -170,13 +170,13 @@ function pack(){
   var buy='<a class="btn" href="'+PACK_URL+"?prefilled_email="+encodeURIComponent(A.email)+'" target="_blank" rel="noopener" id="packbuy">Get the 3 sessions →</a>';
   $("box").innerHTML='<p class="q">Thank you, '+esc(cap(A.first))+'.</p><p class="hint">Right now, the 6-month program isn\'t the right fit for where you are. But you don\'t have to figure this out alone. Here\'s where to start.</p>'+
    '<div class="pack"><strong>3 private coaching sessions with Marie</strong><div class="price">'+PACK_PRICE+'</div><ul><li>Three 45-minute 1:1 calls on Google Meet</li><li>We work on your real bottleneck, built around your situation</li><li>Completely confidential, no judgment</li></ul></div>'+buy+
-   '<p class="small">Secure payment by Stripe. Within 24 hours of payment, I reach out personally to book your first session.</p>';
+   '<p class="small"><b>This offer is reserved for you for 48 hours.</b> Secure payment by Stripe. Within 24 hours of payment, I reach out personally to book your first session.</p>';
   var pb=$("packbuy");if(pb)pb.onclick=function(){ev("a_packclick")};
 }
 function close(){if(!root)return;var r=root;r.classList.remove("on");document.documentElement.style.overflow="";document.removeEventListener("keydown",onKey);setTimeout(function(){r.remove()},200);root=null}
 function onKey(e){if(e.key==="Escape")close()}
-function open(source){
-  if(root)return;DEF_SRC=source||DEF_SRC;i=0;sent=false;
+function open(source,at){
+  if(root)return;DEF_SRC=source||DEF_SRC;i=at||0;sent=i>CONTACT_AFTER;
   if(!document.getElementById("apx-css")){var st=document.createElement("style");st.id="apx-css";st.textContent=CSS;document.head.appendChild(st)}
   root=document.createElement("div");root.className="apx";root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");
   root.innerHTML='<div class="apw"><button type="button" class="apx-x" aria-label="Close">×</button>'+
@@ -187,9 +187,19 @@ function open(source){
   root.querySelector(".apx-x").onclick=close;
   root.addEventListener("click",function(e){if(e.target===root)close();if(!e.target.closest("#ccp,#ccb"))ccOpen(false)});
   document.addEventListener("keydown",onKey);
-  ev("a_visit");render();
+  ev("a_visit");if(i>=Q.length){i=Q.length-1;finish()}else render();
 }
 window.MPApply={open:open,close:close};
+/* "Finish your application" link from the follow-up emails (2026-12-06): fills in what he already answered, opens where he stopped */
+(function(){var tok=QS.get("resume");if(!tok||PREVIEW)return;
+  try{var u=new URL(location.href);u.searchParams.delete("resume");history.replaceState(null,"",u.toString())}catch(e){}
+  fetch(LEADS+"?resume="+encodeURIComponent(tok)).then(function(r){return r.json()}).then(function(d){
+    if(!d||!d.ok)return;
+    A={first:d.first||"",last:d.last||"",email:d.email||"",phone:d.phone||""};var an=d.answers||{};Object.keys(an).forEach(function(k){A[k]=an[k]});save();
+    var at=0;while(at<Q.length&&A[Q[at].k])at++;
+    var go=function(){open("resume",at)};if(document.body)go();else document.addEventListener("DOMContentLoaded",go);
+  }).catch(function(){});
+})();
 document.addEventListener("click",function(e){
   var a=e.target.closest&&e.target.closest('a[href*="selection-audit.datingbymarie.workers.dev/apply"]');
   if(!a||e.metaKey||e.ctrlKey)return;
