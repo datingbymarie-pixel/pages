@@ -200,9 +200,11 @@ function open(source,at){
   root.querySelector(".apx-x").onclick=close;
   root.addEventListener("click",function(e){if(e.target===root)close();if(!e.target.closest("#ccp,#ccb"))ccOpen(false)});
   document.addEventListener("keydown",onKey);
-  ev("a_visit");if(i>=Q.length){i=Q.length-1;finish()}else render();
+  if(!window.__mpVisit){window.__mpVisit=1;ev("a_visit")}if(i>=Q.length){i=Q.length-1;finish()}else render();
 }
 window.MPApply={open:open,close:close};
+/* every visit of the page counts as a visit (per video via utm_content), like the old /apply page did, for YouTube HQ */
+if(!PREVIEW&&!QS.get("resume")&&!window.__mpVisit){window.__mpVisit=1;ev("a_visit")}
 /* "Finish your application" link from the follow-up emails (2026-12-06): fills in what he already answered, opens where he stopped */
 (function(){var tok=QS.get("resume");if(!tok||PREVIEW)return;
   try{var u=new URL(location.href);u.searchParams.delete("resume");history.replaceState(null,"",u.toString())}catch(e){}
