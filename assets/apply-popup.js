@@ -65,6 +65,9 @@ var CSS='.apx{position:fixed;inset:0;z-index:99999;display:flex;align-items:flex
 '@media(min-width:960px){.apx .calgrid{grid-template-columns:360px minmax(0,1fr)}.apx .evinfo{border-bottom:0;border-right:1px solid #e3dddc;padding:30px}.apx .cal{height:700px}}'+
 '.apx .alt{background:#f7eaea;border-radius:12px;padding:12px 16px;font-size:14px;margin-top:10px}.apx .alt a{color:#62080E;font-weight:600}'+
 '.apx .pack{border:1px solid #e3dddc;border-radius:12px;padding:18px 20px;margin:18px 0}.apx .pack .price{font:800 34px/1 Inter,sans-serif;color:#62080E;margin:4px 0 12px}.apx .pack ul{margin:0;padding-left:20px}.apx .pack li{margin:6px 0}'+
+'.apx .cdl{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(17,17,17,.5);margin:16px 0 8px;text-align:center}'+
+'.apx .cd{display:flex;justify-content:center;gap:8px}.apx .cd div{flex:1;max-width:96px;background:#f4f2f2;border-radius:10px;padding:8px 4px;text-align:center}'+
+'.apx .cd b{display:block;font:900 24px/1.1 Inter,sans-serif;letter-spacing:-.03em;color:#111}.apx .cd span{font-size:10px;color:rgba(17,17,17,.5);text-transform:uppercase;letter-spacing:.1em}'+
 '.apx .small{font-size:12px;color:rgba(17,17,17,.5);text-align:center;margin-top:16px;line-height:1.5}.apx .hide{display:none!important}'+
 '.apx.solo .aph{display:none}.apx.solo .bar{margin-top:56px}'+
 '@media(max-width:600px){.apx{padding:0}.apx .apw{border-radius:0;min-height:100%}.apx .aph{padding:26px 20px 0}.apx .aph h2{font-size:22px}.apx .bar{margin:16px 20px 0}.apx .in{padding:18px 20px 26px}.apx .q{font-size:19px}}';
@@ -169,9 +172,19 @@ function pack(){
   root.classList.add("solo");root.scrollTop=0;
   var buy='<a class="btn" href="'+PACK_URL+"?prefilled_email="+encodeURIComponent(A.email)+'" target="_blank" rel="noopener" id="packbuy">Get the 3 sessions →</a>';
   $("box").innerHTML='<p class="q">Thank you, '+esc(cap(A.first))+'.</p><p class="hint">Right now, the 6-month program isn\'t the right fit for where you are. But you don\'t have to figure this out alone. Here\'s where to start.</p>'+
-   '<div class="pack"><strong>3 private coaching sessions with Marie</strong><div class="price">'+PACK_PRICE+'</div><ul><li>Three 45-minute 1:1 calls on Google Meet</li><li>We work on your real bottleneck, built around your situation</li><li>Completely confidential, no judgment</li></ul></div>'+buy+
+   '<div class="pack"><strong>3 private coaching sessions with Marie</strong><div class="price">'+PACK_PRICE+'</div><ul><li>Three 45-minute 1:1 calls on Google Meet</li><li>We work on your real bottleneck, built around your situation</li><li>Completely confidential, no judgment</li></ul>'+
+   '<div class="cdl" id="pkcdl">This offer ends in</div><div class="cd" id="pkcd"><div><b data-k="h">48</b><span>Hours</span></div><div><b data-k="m">00</b><span>Minutes</span></div><div><b data-k="s">00</b><span>Seconds</span></div></div></div>'+buy+
    '<p class="small"><b>This offer is reserved for you for 48 hours.</b> Secure payment by Stripe. Within 24 hours of payment, I reach out personally to book your first session.</p>';
   var pb=$("packbuy");if(pb)pb.onclick=function(){ev("a_packclick")};
+  /* live 48-hour countdown, same end time as the $1,000 page and the emails (kept in this browser) */
+  var KEY="mp_pack_until",now=Date.now(),until=0;try{until=Number(localStorage.getItem(KEY))||0}catch(e){}
+  if(!(until>now&&until<now+49*3600e3))until=now+48*3600e3;try{localStorage.setItem(KEY,String(until))}catch(e){}
+  var pad=function(n){return n<10?"0"+n:String(n)};
+  var tick=function(){var cd=$("pkcd");if(!cd){clearInterval(t);return}var ms=until-Date.now();
+    if(ms<=0){clearInterval(t);cd.style.display="none";$("pkcdl").textContent="This offer has ended.";if(pb)pb.style.display="none";return}
+    var h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/6e4),x=Math.floor(ms%6e4/1e3);
+    cd.querySelector('[data-k="h"]').textContent=pad(h);cd.querySelector('[data-k="m"]').textContent=pad(m);cd.querySelector('[data-k="s"]').textContent=pad(x)};
+  var t=setInterval(tick,1000);tick();
 }
 function close(){if(!root)return;var r=root;r.classList.remove("on");document.documentElement.style.overflow="";document.removeEventListener("keydown",onKey);setTimeout(function(){r.remove()},200);root=null}
 function onKey(e){if(e.key==="Escape")close()}
