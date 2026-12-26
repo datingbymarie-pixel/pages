@@ -525,11 +525,12 @@ if (typeof module !== "undefined") module.exports = MP;
   var KEY = "mp_page_" + slug, cached = null;
   try { cached = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
   // the page's own file on the site carries a copy of the page (for link previews), so it opens at once
-  var pre = window.MP_PRELOAD && window.MP_PRELOAD.slug === slug ? window.MP_PRELOAD.page : null, shown = null;
+  var pre = window.MP_PRELOAD && window.MP_PRELOAD.slug === slug ? window.MP_PRELOAD.page : null, shown = null, leaving = false;
   if (cached && Date.now() - cached.t < 600000) { shown = cached.page; show(shown); }
   else if (pre) { shown = pre; show(shown); }
 
-  fetch(API + "?p=" + encodeURIComponent(slug) + (cached ? "&nv=1" : ""))
+  // a man sent to version B is counted there only, never on A too (2026-12-26)
+  if (!leaving) fetch(API + "?p=" + encodeURIComponent(slug) + (cached ? "&nv=1" : ""))
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d.ok) { try { localStorage.removeItem(KEY); } catch (e) {} return toMain(); }
@@ -556,7 +557,7 @@ if (typeof module !== "undefined") module.exports = MP;
       if (g === "b") {
         var u = new URL("/" + ab.b, location.href);
         q.forEach(function (v, k) { if (k !== "p") u.searchParams.set(k, v); });
-        u.searchParams.set("mpab", "b"); location.replace(u.toString()); return;
+        u.searchParams.set("mpab", "b"); leaving = true; location.replace(u.toString()); return;
       }
     }
     document.title = page.title || "Dating by Marie";
